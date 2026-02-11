@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tropicana Bronze Carioca - Diagnóstico de Pele</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Montserrat', 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #FFB6C1 0%, #FFD700 50%, #C0C0C0 100%);
+            min-height: 100vh;
+            padding: 10px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 25px;
+            box-shadow: 0 15px 50px rgba(0,0,0,0.2);
+            max-width: 500px;
+            width: 100%;
+            margin: 20px auto;
+            overflow: hidden;
+            border: 3px solid #CD7F32;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #CD7F32 0%, #C0C0C0 100%);
+            color: white;
+            padding: 25px 20px;
+            text-align: center;
+            position: relative;
+        }
+        
+        .logo {
+            font-size: 26px;
+            font-weight: 900;
+            margin-bottom: 5px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .subtitle {
+            font-size: 14px;
+            opacity: 0.95;
+            font-weight: 600;
+        }
+        
+        .progress-container {
+            background: rgba(255,255,255,0.3);
+            height: 12px;
+            border-radius: 6px;
+            margin-top: 15px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            transition: width 0.4s ease;
+            border-radius: 6px;
+        }
+        
+        .progress-text {
+            position: absolute;
+            width: 100%;
+            text-align: center;
+            font-size: 11px;
+            font-weight: 700;
+            top: 50%;
+            transform: translateY(-50%);
+            color: white;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+        
+        .quiz-content {
+            padding: 25px 20px;
+        }
+        
+        .page {
+            display: none;
+            animation: slideIn 0.4s ease;
+        }
+        
+        .page.active {
+            display: block;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        .image-container {
+            width: 100%;
+            height: 180px;
+            background: linear-gradient(135deg, #FFE4E1 0%, #FFD700 100%);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            color: #666;
+            font-style: italic;
+            font-size: 13px;
+            padding: 15px;
+            text-align: center;
+            border: 2px solid #CD7F32;
+        }
+        
+        .question {
+            font-size: 18px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+        
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .option {
+            background: linear-gradient(135deg, #FFB6C1 0%, #FFC0CB 100%);
+            border: 3px solid transparent;
+            border-radius: 15px;
+            padding: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 15px;
+            font-weight: 600;
+            color: #333;
+            text-align: center;
+        }
+        
+        .option:hover {
+            transform: scale(1.03);
+            border-color: #CD7F32;
+            box-shadow: 0 5px 15px rgba(205, 127, 50, 0.3);
+        }
+        
+        .option.selected {
+            background: linear-gradient(135deg, #CD7F32 0%, #FFD700 100%);
+            border-color: #C0C0C0;
+            color: white;
+        }
+        
+        .buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+        }
+        
+        button {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+        }
+        
+        .btn-back {
+            background: linear-gradient(135deg, #C0C0C0 0%, #A9A9A9 100%);
+            color: white;
+            flex: 0.4;
+        }
+        
+        .btn-back:hover {
+            transform: scale(1.05);
+        }
+        
+        .btn-next {
+            background: linear-gradient(135deg, #CD7F32 0%, #FFD700 100%);
+            color: white;
+        }
+        
+        .btn-next:hover {
+            transform: scale(1.05);
+        }
+        
+        .btn-next:disabled {
+            background: #ddd;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .form-group {
+            margin-bottom: 18px;
+        }
+        
+        .form-group label {
+            display: block;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #FFB6C1;
+            border-radius: 10px;
+            font-size: 15px;
+            transition: border 0.3s ease;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #CD7F32;
+        }
+        
+        .result {
+            text-align: center;
+        }
+        
+        .result-badge {
+            display: inline-block;
+            padding: 12px 25px;
+            border-radius: 25px;
+            font-weight: 800;
+            font-size: 18px;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+        }
+        
+        .badge-red {
+            background: linear-gradient(135deg, #FF6B6B 0%, #FF4444 100%);
+            color: white;
+        }
+        
+        .badge-yellow {
+            background: linear-gradient(135deg, #FFD93D 0%, #FFC700 100%);
+            color: #333;
+        }
+        
+        .badge-green {
+            background: linear-gradient(135deg, #6BCF7F 0%, #4CAF50 100%);
+            color: white;
+        }
+        
+        .result-content {
+            background: linear-gradient(135deg, #FFE4E1 0%, #FFF8DC 100%);
+            border: 3px solid #CD7F32;
+            border-radius: 15px;
+            padding: 25px;
+            margin: 20px 0;
+            text-align: left;
+        }
+        
+        .result-content h3 {
+            color: #CD7F32;
+            margin-bottom: 12px;
+            font-size: 19px;
+        }
+        
+        .result-content p {
+            color: #444;
+            line-height: 1.7;
+            margin-bottom: 15px;
+            font-size: 15px;
+        }
+        
+        .offer-box {
+            background: linear-gradient(135deg, #CD7F32 0%, #FFD700 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+            font-weight: 700;
+            text-align: center;
+        }
+        
+        .offer-box .big-text {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+        
+        .offer-box .small-text {
+            font-size: 13px;
+            opacity: 0.95;
+        }
+        
+        .club-teaser {
+            background: linear-gradient(135deg, #9370DB 0%, #8A2BE2 100%);
+            color: white;
+            padding: 18px;
+            border-radius: 12px;
+            margin: 15px 0;
+            font-size: 14px;
+            text-align: center;
+            font-weight: 600;
+        }
+        
+        .whatsapp-btn {
+            background: #25D366;
+            color: white;
+            padding: 18px 25px;
+            border-radius: 12px;
+            font-size: 17px;
+            font-weight: 800;
+            text-decoration: none;
+            display: inline-block;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            width: 100%;
+            text-align: center;
+        }
+        
+        .whatsapp-btn:hover {
+            transform: scale(1.05);
+            background: #20BA5A;
+        }
+        
+        .specialist-info {
+            text-align: center;
+            margin: 15px 0;
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .specialist-name {
+            font-weight: 700;
+            color: #CD7F32;
+            font-size: 16px;
+        }
+        
+        @media (max-width: 480px) {
+            .logo {
+                font-size: 22px;
+            }
+            .question {
+                font-size: 16px;
+            }
+            .option {
+                font-size: 14px;
+                padding: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">🌞 TROPICANA BRONZE CARIOCA</div>
+            <div class="subtitle">Diagnóstico de Pele Personalizado</div>
+            <div class="progress-container">
+                <div class="progress-fill" id="progressBar"></div>
+                <div class="progress-text" id="progressText">Início</div>
+            </div>
+        </div>
+        
+        <div class="quiz-content">
+            <!-- PERGUNTA RAIZ -->
+            <div class="page active" data-page="root">
+                <div class="image-container">
+                    [IMAGEM: Colagem de 3 nucas/costas - super branca (esquerda), branca (centro), branca com pouca melanina (direita) sob luz natural]
+                </div>
+                <div class="question">Sua pele é branca até que ponto? Selecione o que mais parece com você:</div>
+                <div class="options">
+                    <div class="option" data-path="1">
+                        🔴 Super Branca<br>
+                        <small>Queima fácil, pele pálida, veias visíveis</small>
+                    </div>
+                    <div class="option" data-path="2">
+                        🟡 Branca<br>
+                        <small>Bronzeia mas fica vermelha antes</small>
+                    </div>
+                    <div class="option" data-path="3">
+                        🟢 Branca com Pouca Melanina<br>
+                        <small>Nunca bronzeia bem, resiste um pouco</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CAMINHO 1 - ALTO RISCO (VERMELHO) -->
+            <div class="page" data-page="1-1">
+                <div class="image-container">
+                    [IMAGEM: Nuca super branca queimada vermelha sob luz natural]
+                </div>
+                <div class="question">Já queimou tanto que ficou vermelha como tomate em minutos no sol?</div>
+                <div class="options">
+                    <div class="option" data-value="25">Sim, sempre acontece</div>
+                    <div class="option" data-value="15">Às vezes</div>
+                    <div class="option" data-value="5">Raramente</div>
+                    <div class="option" data-value="0">Nunca</div>
+                </div>
+            </div>
+
+            <div class="page" data-page="1-2">
+                <div class="image-container">
+                    [IMAGEM: Costas super branca com bolhas/ardor visível]
+                </div>
+                <div class="question">Sente ardor/dor forte na pele após exposição curta?</div>
+                <div class="options">
+                    <div class="option" data-value="25">Sim, dói muito</div>
+                    <div class="option" data-value="15">Às vezes</div>
+                    <div class="option" data-value="5">Pouco</div>
+                    <div class="option" data-value="0">Não</div>
+                </div>
+            </div>
+
+            <div class="page" data-page="1-3">
+                <div class="image-container">
+                    [IMAGEM: Relógio + pele super branca pálida]
+                </div>
+                <div class="question">Já perdeu tempo evitando sol total por medo de queimar feio?</div>
+                <div class="options">
+                    <div class="option" data-value="20">Sim, evito sempre</div>
+                    <div class="option" data-value="10">Às vezes</div>
+                    <div class="option" data-value="5">Pouco</div>
+                    <div class="option" data-value="0">Não</div>
+                </div>
+            </div>
+
+            <div class="page" data-page="1-4">
+                <div class="image-container">
+                    [IMAGEM: Pele super branca com manchas iniciais]
+                </div>
+                <div class="question">Tem pavor de manchas/rugas precoces por causa da sensibilidade?</div>
+                <div class="options">
+                    <div class="option" data-value="20">Muito pavor</div>
+                    <div class="option" data-value="10">Sim</div>
+                    <div class="option" data-value="5">Pouco</div>
+                    <div class="option" data-value="0">Não</div>
+                </div>
+            </div>
+
+            <div class="page" data-page="1-5">
+                <div class="image-container">
+                    [IMAGEM: Produtos naturais (aloe/coco) vs pele super branca seca]
+                </div>
+                <div class="question">Hidratação caseira (aloe/coco) não segura sua pele clara do ardor?</div>
+                <div class="options">
+                    <div class="option" data-value="20">Não resolve nada</div>
+                    <div class="option" data-value="10">Ajudou pouco</div>
+                    <div class="option" data-value="5">Resolveu</div>
+                    <div class="option" data-value="0">Nunca precisei</div>
+                </div>
+            </div>
+
+            <!-- CAMINHO 2 - MÉDIO RISCO (AMARELO) -->
+            <div class="page" data-page="2-1">
+                <div class="image-container">
+                    [IMAGEM: Costas branca vermelha/irregular sob luz natural]
+                </div>
+                <div class="question">Bronzeia um pouco mas sempre fica vermelha antes da cor pegar?</div>
+                <div class="options">
+                    <div class="option" data-value="25">Sim, sempre</div>
+                    <div class="option" data-value="15">Às vezes</div>
+                    <div class="option" data-value="5">Raramente</div>
+                    <div class="option" data-value="0">Não</div>
+                </div>
+            </div>
+
+            <div class="page" data-page="2-2">
+                <div class="image-container">
+                    [IMAGEM: Nuca branca com ardor leve]
+                </div>
+                <div class="question">Ardor leve mas constante te faz parar o bronze no sol?</div>
+                <div class="options">
+                    <div class="option" data-value="25">Sim, incomoda muito</div>
+                    <div class="option" data-value="15">Às vezes</div>
+                    <div class="option" data-value="5">Pouco</div>
+                    <div class="option" data-value="0">Não</div>
+                </div>
+            </div>
+
+            <div class="page" data-page="2-3">
+                <div class="image-container">
+                    [IMAGEM: Relógio + pele branca manchada]
+                </div>
+                <div class="question">Perde tempo ajustando horários pra tentar cor sem vermelhidão?</div>
+                <div class="options">
+                    <div class="option" data-value="20">Sim, muito tempo</div>
+                    <div class="option" data-value="10">Às vezes</div>
+                    <div class="option" data-value="5">Pouco</div>
+                    <div class="option" data-value="0">Não</div>
+                </div>
+            </div>
+
+            <div class="page" data-page="2-4">
+                <div class="image-container">
+                    [IMAGEM: Pele branca com rugas iniciais]
+                </div>
+                <div class="question">Preocupa com rugas/melasma por bronze irregular?</div>
+                <div class="options">
+                    <div class="option" data-value="20">Sim</div>
+                    <div class="option" data-value="10">Pouco</div>
+                    <div class="option" data-value="5">Não</div>
+                    <div class="option" data-value="0">Nunca pensei</div>
+                </div>
+            </div>
+
+            <div class="page" data-page="2-5">
+                <div class="image-container">
+                    [IMAGEM: Produtos caseiros vs pele branca desbotada]
+                </div>
+                <div class="question">Produtos caseiros ajudam mas não mantêm a cor branca uniforme?</div>
+                <div class="options">
+                    <div class="option" data-value="20">Ajudam pouco</div>
+                    <div class="option" data-value="10">Resolvem meio termo</div>
+                    <div class="option" data-value="5">Resolvem bem</div>
+                    <div class="option" data-value="0">Nunca usei</div>
+                </div>
+            </div>
+
+            <!-- CAMINHO 3 - BAIXO RISCO (VERDE) -->
+            <div class="page" data-page="3-1">
+                <div class="image-container">
+                    [IMAGEM: Costas branca pálida sem cor sob luz natural]
+                </div>
+                <div class="question">Sua pele branca com pouca melanina nunca pega cor boa no sol?</div>
+                <div class="options">
+                    <div class="option" data-value="25">Sim, nunca bronzeia bem</div>
+                    <div class="option" data-value="15">Às vezes</div>
+                    <div class="option" data-value="5">Raramente</div>
+                    <div class="option" data-value="0">Pega ok</div>
+                </div>
+            </div>
+
+            <div class="page" data-page="3-2">
+                <div class="image-container">
+                    [IMAGEM: Nuca branca descamando sutil]
+                </div>
+                <div class="question">Fica descamando leve mas sem ardor forte?</div>
+                <div class="options">
+                    <div class="option" data-value="25">Sim, descama sempre</div>
+                    <div class="option" data-value="15">Às vezes</div>
+                    <div class="option" data-value="5">Pouco</div>
+                    <div class="option" data-value="0">Não</div>
+                </div>
+            </div>
+
+            <div class="page" data-page="3-3">
+                <div class="image-container">
+                    [IMAGEM: Relógio + pele branca sem bronze]
+                </div>
+                <div class="question">Gasta tempo extra pra tentar melanina ativa sem sucesso?</div>
+                <div class="options">
+                    <div class="option" data-value="20">Sim, gasto muito</div>
+                    <div class="option" data-value="10">Às vezes</div>
+                    <div class="option" data-value="5">Pouco</div>
+                    <div class="option" data-value="0">Não</div>
+                </div>
+            </div>
+
+            <div class="page" data-page="3-4">
+                <div class="image-container">
+                    [IMAGEM: Pele branca com manchas leves]
+                </div>
+                <div class="question">Preocupa pouco com danos mas quer cor duradoura?</div>
+                <div class="options">
+                    <div class="option" data-value="20">Sim</div>
+                    <div class="option" data-value="10">Pouco</div>
+                    <div class="option" data-value="5">Não</div>
+                    <div class="option" data-value="0">Nunca</div>
+                </div>
+            </div>
+
+            <div class="page" data-page="3-5">
+                <div class="image-container">
+                    [IMAGEM: Produtos naturais vs pele branca sem glow]
+                </div>
+                <div class="question">Hidratação caseira segura a pele mas não ativa bronze?</div>
+                <div class="options">
+                    <div class="option" data-value="20">Segura pouco</div>
+                    <div class="option" data-value="10">Segura meio</div>
+                    <div class="option" data-value="5">Segura bem</div>
+                    <div class="option" data-value="0">Sempre segura</div>
+                </div>
+            </div>
+
+            <!-- PÁGINA DE CAPTURA DE DADOS -->
+            <div class="page" data-page="capture">
+                <div class="image-container">
+                    [IMAGEM: Pessoa feliz preenchendo formulário no celular]
+                </div>
+                <div class="question">Quase lá! Para receber seu diagnóstico personalizado:</div>
+                <form id="leadForm">
+                    <div class="form-group">
+                        <label>💛 Seu Nome:</label>
+                        <input type="text" id="leadName" required placeholder="Digite seu nome completo">
+                    </div>
+                    <div class="form-group">
+                        <label>📧 Seu Email:</label>
+                        <input type="email" id="leadEmail" required placeholder="seuemail@exemplo.com">
+                    </div>
+                    <div class="form-group">
+                        <label>📱 Seu Telefone (WhatsApp):</label>
+                        <input type="tel" id="leadPhone" required placeholder="(21) 98765-4321">
+                    </div>
+                </form>
+            </div>
+
+            <!-- RESULTADOS FINAIS -->
+            <div class="page" data-page="result-1">
+                <div class="result">
+                    <div class="result-badge badge-red">🔴 PERIGO VERMELHO!</div>
+                    <div class="result-content">
+                        <h3>Sua pele super branca tá em risco máximo!</h3>
+                        <p>❌ Queima fácil no sol</p>
+                        <p>❌ Ardor constante e doloroso</p>
+                        <p>❌ Manchas à vista</p>
+                        <p>❌ Tempo perdido evitando o sol</p>
+                        <p>❌ Hidratação caseira não resolve</p>
+                        
+                        <h3 style="margin-top: 20px;">✨ A Solução Aline:</h3>
+                        <p>Bronze a jato em 15 minutos • Zero dor • Cor dourada uniforme • Hidratação extra incluída</p>
+                    </div>
+                    
+                    <div class="offer-box">
+                        <div class="big-text">50% OFF</div>
+                        <div>Primeira Sessão (agende em 30min)</div>
+                        <div class="small-text">+ 10% OFF extra por amiga que agendar<br>(acumula até 80% OFF total!)</div>
+                        <div style="margin-top: 10px; font-size: 16px;">🏠 PRIORIDADE DOMICÍLIO</div>
+                    </div>
+                    
+                    <div class="club-teaser">
+                        🌟 Clube Secreto das Tropicanas Cariocas<br>
+                        (Após primeiro bronze: R$300/mês com 2 visitas • Glow constante!)
+                    </div>
+                    
+                    <div class="specialist-info">
+                        Especialista:<br>
+                        <span class="specialist-name">Aline Moreira</span><br>
+                        Rio de Janeiro
+                    </div>
+                    
+                    <a href="#" class="whatsapp-btn" id="whatsappBtn1">
+                        💬 AGENDAR NO WHATSAPP
+                    </a>
+                </div>
+            </div>
+
+            <div class="page" data-page="result-2">
+                <div class="result">
+                    <div class="result-badge badge-yellow">🟡 ALERTA AMARELO!</div>
+                    <div class="result-content">
+                        <h3>Risco médio - sua pele branca bronzeia mas com drama!</h3>
+                        <p>⚠️ Vermelhidão antes da cor pegar</p>
+                        <p>⚠️ Bronze irregular e manchado</p>
+                        <p>⚠️ Ardor leve mas chato</p>
+                        <p>⚠️ Tempo perdido ajustando horários</p>
+                        <p>⚠️ Manutenção difícil</p>
+                        
+                        <h3 style="margin-top: 20px;">✨ A Solução Aline:</h3>
+                        <p>Bronze a jato uniforme • Sem vermelhidão • Glow perfeito mantido • Zero drama</p>
+                    </div>
+                    
+                    <div class="offer-box">
+                        <div class="big-text">50% OFF</div>
+                        <div>Primeira Sessão (agende em 30min)</div>
+                        <div class="small-text">+ 10% OFF extra por amiga que agendar<br>(acumula até 80% OFF total!)</div>
+                    </div>
+                    
+                    <div class="club-teaser">
+                        🌟 Clube Secreto das Tropicanas Cariocas<br>
+                        (Após primeiro bronze: R$300/mês com 2 visitas • Só pra quem já é morena com a gente!)
+                    </div>
+                    
+                    <div class="specialist-info">
+                        Especialista:<br>
+                        <span class="specialist-name">Aline Moreira</span><br>
+                        Rio de Janeiro
+                    </div>
+                    
+                    <a href="#" class="whatsapp-btn" id="whatsappBtn2">
+                        💬 AGENDAR NO WHATSAPP
+                    </a>
+                </div>
+            </div>
+
+            <div class="page" data-page="result-3">
+                <div class="result">
+                    <div class="result-badge badge-green">🟢 BOA BASE VERDE!</div>
+                    <div class="result-content">
+                        <h3>Risco baixo - mas sua cor não pega fácil!</h3>
+                        <p>✓ Pele resiste ao sol</p>
+                        <p>❌ Mas pouca melanina ativa</p>
+                        <p>❌ Descamação leve</p>
+                        <p>❌ Tempo extra sem resultado</p>
+                        <p>❌ Bronze não dura</p>
+                        
+                        <h3 style="margin-top: 20px;">✨ A Solução Aline:</h3>
+                        <p>Bronze a jato ativa glow imediato • Cor duradoura • Sem esforço • Resultado garantido</p>
+                    </div>
+                    
+                    <div class="offer-box">
+                        <div class="big-text">50% OFF</div>
+                        <div>Primeira Sessão (agende em 30min)</div>
+                        <div class="small-text">+ 10% OFF extra por amiga que agendar<br>(acumula até 80% OFF total!)</div>
+                    </div>
+                    
+                    <div class="club-teaser">
+                        🌟 Clube Secreto das Tropicanas Cariocas<br>
+                        (Após primeiro bronze: R$300/mês com 2 visitas • Glow moreno constante + amigas no clube!)
+                    </div>
+                    
+                    <div class="specialist-info">
+                        Especialista:<br>
+                        <span class="specialist-name">Aline Moreira</span><br>
+                        Rio de Janeiro
+                    </div>
+                    
+                    <a href="#" class="whatsapp-btn" id="whatsappBtn3">
+                        💬 AGENDAR NO WHATSAPP
+                    </a>
+                </div>
+            </div>
+
+            <div class="buttons">
+                <button class="btn-back" id="backBtn" onclick="goBack()" style="display: none;">← VOLTAR</button>
+                <button class="btn-next" id="nextBtn" onclick="nextStep()" disabled>PRÓXIMA →</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentPath = '';
+        let currentStep = 'root';
+        let riskScore = 0;
+        let answers = [];
+        let canGoBack = false;
+        let leadData = {};
+
+        const pathSteps = {
+            '1': ['1-1', '1-2', '1-3', '1-4', '1-5', 'capture', 'result-1'],
+            '2': ['2-1', '2-2', '2-3', '2-4', '2-5', 'capture', 'result-2'],
+            '3': ['3-1', '3-2', '3-3', '3-4', '3-5', 'capture', 'result-3']
+        };
+
+        const progressColors = {
+            '1': '#FF4444',
+            '2': '#FFC700',
+            '3': '#4CAF50'
+        };
+
+        function updateProgress() {
+            const progressBar = document.getElementById('progressBar');
+            const progressText = document.getElementById('progressText');
+            
+            if (currentStep === 'root') {
+                progressBar.style.width = '0%';
+                progressBar.style.background = '#C0C0C0';
+                progressText.textContent = 'Escolha seu tipo';
+                return;
+            }
+            
+            if (currentPath) {
+                const steps = pathSteps[currentPath];
+                const currentIndex = steps.indexOf(currentStep);
+                const progress = ((currentIndex + 1) / steps.length) * 100;
+                
+                progressBar.style.width = progress + '%';
+                progressBar.style.background = progressColors[currentPath];
+                
+                if (currentStep.includes('result')) {
+                    progressText.textContent = '100% - Diagnóstico Completo!';
+                } else if (currentStep === 'capture') {
+                    progressText.textContent = '90% - Quase lá!';
+                } else {
+                    progressText.textContent = Math.round(progress) + '% - ' + getRiskText();
+                }
+            }
+        }
+
+        function getRiskText() {
+            if (currentPath === '1') return 'Risco Alto';
+            if (currentPath === '2') return 'Risco Médio';
+            if (currentPath === '3') return 'Risco Baixo';
+            return '';
+        }
+
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            const targetPage = document.querySelector(`[data-page="${pageId}"]`);
+            if (targetPage) {
+                targetPage.classList.add('active');
+            }
+            
+            currentStep = pageId;
+            updateButtons();
+            updateProgress();
+        }
+
+        function updateButtons() {
+            const backBtn = document.getElementById('backBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            
+            // Mostrar botão voltar apenas nas perguntas (não na raiz, captura ou resultado)
+            if (currentStep === 'root' || currentStep === 'capture' || currentStep.includes('result')) {
+                backBtn.style.display = 'none';
+            } else {
+                backBtn.style.display = 'block';
+            }
+            
+            // Ocultar botão próxima nos resultados
+            if (currentStep.includes('result')) {
+                nextBtn.style.display = 'none';
+            } else {
+                nextBtn.style.display = 'block';
+            }
+            
+            // Desabilitar próxima se não tiver seleção
+            const currentPage = document.querySelector('.page.active');
+            const hasSelection = currentPage && currentPage.querySelector('.option.selected');
+            
+            if (currentStep === 'capture') {
+                nextBtn.textContent = 'VER DIAGNÓSTICO →';
+            } else {
+                nextBtn.textContent = 'PRÓXIMA →';
+            }
+            
+            nextBtn.disabled = !hasSelection && currentStep !== 'capture';
+        }
+
+        function selectPath(path) {
+            currentPath = path;
+            showPage(pathSteps[path][0]);
+        }
+
+        function nextStep() {
+            if (currentStep === 'root') {
+                return;
+            }
+            
+            if (currentStep === 'capture') {
+                // Validar formulário
+                const name = document.getElementById('leadName').value;
+                const email = document.getElementById('leadEmail').value;
+                const phone = document.getElementById('leadPhone').value;
+                
+                if (!name || !email || !phone) {
+                    alert('Por favor, preencha todos os campos!');
+                    return;
+                }
+                
+                leadData = { name, email, phone };
+                
+                // Ir para resultado
+                showPage('result-' + currentPath);
+                setupWhatsAppButtons();
+                return;
+            }
+            
+            const steps = pathSteps[currentPath];
+            const currentIndex = steps.indexOf(currentStep);
+            
+            if (currentIndex < steps.length - 1) {
+                showPage(steps[currentIndex + 1]);
+            }
+        }
+
+        function goBack() {
+            // Permitir voltar apenas 1 vez
+            if (currentStep === 'root') return;
+            
+            const steps = pathSteps[currentPath];
+            const currentIndex = steps.indexOf(currentStep);
+            
+            if (currentIndex > 0) {
+                showPage(steps[currentIndex - 1]);
+            } else {
+                // Voltar para raiz
+                currentPath = '';
+                currentStep = 'root';
+                riskScore = 0;
+                answers = [];
+                showPage('root');
+            }
+        }
+
+        function setupWhatsAppButtons() {
+            const messages = {
+                '1': `Oi Aline, quiz alto risco super branca! Quero 50% OFF bronze a jato em 30min domicílio +10% por amiga. Chamo __ amigas. Nome: ${leadData.name}`,
+                '2': `Oi Aline, quiz médio risco! Quero 50% OFF bronze a jato em 30min +10% por amiga. Chamo __ amigas. Nome: ${leadData.name}`,
+                '3': `Oi Aline, quiz baixo risco! Quero 50% OFF bronze a jato +10% por amiga. Chamo __ amigas. Nome: ${leadData.name}`
+            };
+            
+            const phone = '5521983185294';
+            const message = encodeURIComponent(messages[currentPath]);
+            const url = `https://wa.me/${phone}?text=${message}`;
+            
+            const btn = document.getElementById('whatsappBtn' + currentPath);
+            if (btn) {
+                btn.href = url;
+            }
+        }
+
+        // Event listeners
+        document.addEventListener('click', function(e) {
+            // Seleção de opções na raiz
+            if (e.target.classList.contains('option') && currentStep === 'root') {
+                document.querySelectorAll('[data-page="root"] .option').forEach(opt => {
+                    opt.classList.remove('selected');
+                });
+                e.target.classList.add('selected');
+                
+                const path = e.target.getAttribute('data-path');
+                document.getElementById('nextBtn').disabled = false;
+                
+                // Auto-avançar após 600ms
+                setTimeout(() => {
+                    selectPath(path);
+                }, 600);
+            }
+            
+            // Seleção de opções nas perguntas
+            if (e.target.classList.contains('option') && currentStep !== 'root' && currentStep !== 'capture' && !currentStep.includes('result')) {
+                const currentPage = document.querySelector('.page.active');
+                currentPage.querySelectorAll('.option').forEach(opt => {
+                    opt.classList.remove('selected');
+                });
+                e.target.classList.add('selected');
+                
+                const value = parseInt(e.target.getAttribute('data-value'));
+                riskScore += value;
+                answers.push(value);
+                
+                document.getElementById('nextBtn').disabled = false;
+                
+                // Auto-avançar após 700ms para dar tempo de ver a seleção
+                setTimeout(() => {
+                    nextStep();
+                }, 700);
+            }
+        });
+
+        // Form validation em tempo real
+        document.addEventListener('input', function(e) {
+            if (currentStep === 'capture') {
+                const name = document.getElementById('leadName').value;
+                const email = document.getElementById('leadEmail').value;
+                const phone = document.getElementById('leadPhone').value;
+                
+                document.getElementById('nextBtn').disabled = !(name && email && phone);
+            }
+        });
+
+        // Inicializar
+        updateProgress();
+    </script>
+</body>
+</html>
